@@ -1,6 +1,23 @@
 import os
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
-from telegram.ext import Application, CommandHandler, CallbackQueryHandler, ContextTypes, MessageHandler, filters
+import os
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+def keep_alive():
+    port = int(os.environ.get("PORT", 10000))
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"Bot is running")
+        def log_message(self, *args):
+            pass
+    HTTPServer(("0.0.0.0", port), Handler).serve_forever()
+
+threading.Thread(target=keep_alive, daemon=True).start()
+
+from telegram import Update
+from telegram.ext import Application, ...
 
 TOKEN = os.getenv("TOKEN")
 ADMIN_ID = 6892266126
