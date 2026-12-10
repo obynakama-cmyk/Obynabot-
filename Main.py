@@ -14,9 +14,8 @@ def keep_alive():
     HTTPServer(("0.0.0.0", port), Handler).serve_forever()
 
 threading.Thread(target=keep_alive, daemon=True).start()
-
-from telegram import Update
-from telegram.ext import Application, ...
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
+from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes, CallbackQueryHandler...
 
 TOKEN = os.getenv("TOKEN")
 ADMIN_ID = 6892266126
@@ -29,6 +28,7 @@ utilisateurs_valides = set()
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     keyboard = [
+        [InlineKeyboardButton("📊 PRÉSENTATION", callback_data="presentation")],
         [InlineKeyboardButton("1️⃣ 📝 INSCRIPTION", callback_data="inscription")],
         [InlineKeyboardButton("2️⃣ 🎁 CODE PROMO : r1000d", callback_data="promo")],
         [InlineKeyboardButton("3️⃣ 🤖 ACCÈS AU ROBOT", callback_data="robot")],
@@ -43,6 +43,11 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def button(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
+        if query.data == "presentation":
+        await query.message.reply_text("👋 *PRÉSENTATION OBYNABOT* 🔥\n\nObynabot est un bot Telegram qui aide les utilisateurs à s'inscrire sur 1win et à débloquer l'accès au robot Luckyfall.", parse_mode="Markdown")
+        await query.message.reply_text("⚙️ *COMMENT ÇA MARCHE ?*\n\n1️⃣ Tu t'inscris avec le lien\n2️⃣ Tu mets le code promo r1000d\n3️⃣ Tu cliques sur 'J'ai créé mon compte'\n4️⃣ L'admin te valide\n5️⃣ Tu débloques le robot 🤖", parse_mode="Markdown")
+        await query.message.reply_text("🎯 *À QUOI ÇA SERT ?*\n\n✅ Guider l'utilisateur étape par étape\n✅ Vérifier que le compte est bien créé\n✅ Donner l'accès au robot seulement aux comptes validés", parse_mode="Markdown")
+        return
     user_id = query.from_user.id
     if query.data == "inscription":
         await query.message.reply_text(f"📝 *ÉTAPE 1 : INSCRIPTION*\n\nClique ici 👇\n{LIEN_INSCRIPTION}", parse_mode="Markdown")
